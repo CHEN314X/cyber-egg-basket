@@ -1,0 +1,13 @@
+.venv/
+.tmp/
+.shots/
+.pytest_cache/
+.research/
+__pycache__/
+*.py[cod]
+pytest-of-*/
+.env
+data/*.sqlite3
+data/*.sqlite3-*
+data/public/
+*.log

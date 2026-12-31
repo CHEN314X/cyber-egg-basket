@@ -1,0 +1,370 @@
+/* ==========================================================================
+   模型 UI 角色融合（静态半身像方案）
+   头像在模型卡片名称旁，半身像在详情 hero 右下（可点击触发台词气泡）。
+   素材均为透明底 PNG（海报两家烘焙边缘渐隐），原画配色不变；
+   环境光/遮罩/投影随主题变量适配。
+   ========================================================================== */
+
+.model-card {
+  isolation: isolate;
+  overflow: hidden;
+}
+
+/* 卡片：模型名旁小头像（应用图标 sigil 槽位保持不变） */
+.model-card__avatar {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  cursor: pointer;
+  transition: transform 0.24s ease;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(250, 247, 240, 0.92);
+  border: 1px solid rgba(60, 50, 38, 0.14);
+  vertical-align: -6px;
+  margin-right: 7px;
+}
+
+.model-card__avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* 卡片右侧装饰半身像：锚定右上区（状态 chip 下方、简介上方），不压文字/热度/按钮。
+   顶部轻微羽化避免切头顶硬边，底部向下渐隐融入简介区；外层横向渐隐。 */
+.model-card__figure {
+  position: absolute;
+  z-index: 1;
+  top: 52px;
+  right: -12px;
+  height: 138px;
+  opacity: 0.5;
+  pointer-events: auto;
+  cursor: pointer;
+  transform-origin: 62% 42%;
+  transition: opacity 0.28s ease, transform 0.3s cubic-bezier(0.22, 0.8, 0.36, 1);
+  -webkit-mask-image: linear-gradient(to left, #000 58%, transparent 96%);
+  mask-image: linear-gradient(to left, #000 58%, transparent 96%);
+}
+
+.model-card__figure-fade {
+  display: block;
+  height: 100%;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 72%, transparent 97%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 12%, #000 72%, transparent 97%);
+}
+
+.model-card__figure img {
+  height: 100%;
+  width: auto;
+  display: block;
+}
+
+/* 有装饰像的卡片：简介右侧收窄避让（文字不压人物） */
+.model-card:has(.model-card__figure) p {
+  padding-right: 126px;
+}
+
+html[data-theme='obsidian'] .model-card__figure,
+html[data-theme='ink'] .model-card__figure {
+  opacity: 0.44;
+}
+
+/* 详情 hero 右下半身像：底部与左侧渐隐融入卡片，人物后方低强度环境光 */
+.detail-hero .detail-hero__mascot {
+  position: absolute;
+  z-index: 0;
+  right: 14px;
+  bottom: 0;
+  height: 94%;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+/* 操作按钮左移，避让右下人物区域 */
+.detail-hero .detail-hero__actions {
+  margin-right: clamp(200px, 22vw, 270px);
+}
+
+.detail-hero .detail-hero__mascot:focus-visible {
+  outline: 2px solid var(--yolk);
+  outline-offset: 4px;
+  border-radius: 12px;
+}
+
+.detail-hero__mascot-glow {
+  position: absolute;
+  right: -70px;
+  bottom: -80px;
+  width: 130%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(var(--yolk-rgb), 0.13), transparent 66%);
+  pointer-events: none;
+}
+
+.detail-hero__mascot-fade {
+  position: relative;
+  height: 100%;
+  display: block;
+  /* 注视位移（JS 设置 --char-tx/--char-ty，±3px）与悬停微放大叠加，克制幅度 */
+  transform: translate3d(var(--char-tx, 0px), var(--char-ty, 0px), 0) scale(var(--char-scale, 1));
+  transition: transform 0.38s cubic-bezier(0.22, 0.8, 0.36, 1);
+  -webkit-mask-image: linear-gradient(to left, #000 66%, transparent 98%);
+  mask-image: linear-gradient(to left, #000 66%, transparent 98%);
+}
+
+/* 混元宽幅半身像：左侧是自然飘到画布边缘的围巾尾，不能叠左渐隐（会被吃掉一角） */
+.detail-hero__mascot-fade--open-left {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+/* 悬停时轻微放大（1.012，规范 1.005–1.015 范围内） */
+.detail-hero__mascot:hover {
+  --char-scale: 1.04;
+}
+
+.detail-hero__mascot-fade img {
+  height: 100%;
+  width: auto;
+  display: block;
+  -webkit-mask-image: linear-gradient(to top, transparent 1%, #000 30%, #000 86%, transparent 99%);
+  mask-image: linear-gradient(to top, transparent 1%, #000 30%, #000 86%, transparent 99%);
+  animation: heroMascotFloat 4.6s ease-in-out infinite alternate;
+}
+
+@keyframes heroMascotFloat {
+  from { transform: translateY(0); }
+  to { transform: translateY(-4px); }
+}
+
+/* 页面不可见时暂停待机浮动 */
+body[data-page-hidden] .detail-hero__mascot-fade img {
+  animation-play-state: paused;
+}
+
+html[data-theme='obsidian'] .detail-hero__mascot-fade img,
+html[data-theme='ink'] .detail-hero__mascot-fade img {
+  filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.35));
+}
+
+/* 台词气泡：玻璃质感，JS 动态定位到人物左侧空白区（按钮下方、文字块右侧），
+   不遮挡文字介绍与角色；右侧小箭头指向人物。默认 right/top 仅为 JS 未运行时的兜底。 */
+.detail-hero__bubble {
+  position: absolute;
+  z-index: 2;
+  right: 18px;
+  top: 56px;
+  box-sizing: border-box; /* JS 设置 width 时含 padding/border，避免溢出压到人物 */
+  max-width: min(260px, 42%);
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  background: color-mix(in srgb, var(--panel-bg) 82%, transparent);
+
+
+  box-shadow: var(--shadow-md, 0 10px 28px rgba(20, 16, 10, 0.14));
+  color: var(--text);
+  font-size: 13.5px;
+  line-height: 1.7;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.24s ease, transform 0.24s ease;
+  pointer-events: none;
+}
+
+.detail-hero__bubble.is-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 小箭头贴在气泡右侧，指向左边的人物 */
+.detail-hero__bubble::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  margin-top: -6px;
+  transform: rotate(45deg);
+  border-right: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  background: color-mix(in srgb, var(--panel-bg) 88%, transparent);
+}
+
+html[data-theme='obsidian'] .detail-hero__bubble,
+html[data-theme='ink'] .detail-hero__bubble {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+}
+
+/* 卡片角色轻互动：立绘/头像悬停微放大、点击轻弹跳（文心一言仅轻柔脉冲） */
+.model-card__figure:hover,
+.model-card.is-char-active .model-card__figure {
+  opacity: 0.88;
+}
+.model-card__figure:hover {
+  transform: scale(1.06);
+}
+.model-card__avatar:hover {
+  transform: scale(1.08);
+}
+
+@keyframes charPopBounce {
+  0% { transform: translateY(0) scale(1) rotate(0deg); }
+  30% { transform: translateY(-5px) scale(1.07) rotate(-2.4deg); }
+  62% { transform: translateY(-2px) scale(1.03) rotate(1.8deg); }
+  100% { transform: translateY(0) scale(1) rotate(0deg); }
+}
+
+@keyframes charGentlePulse {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.035); }
+  100% { transform: scale(1); }
+}
+
+.model-card.is-char-pop .model-card__figure img,
+.model-card.is-char-pop .model-card__avatar img {
+  animation: charPopBounce 0.5s cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+
+.model-card[data-char-model="ernie"].is-char-pop .model-card__figure img,
+.model-card[data-char-model="ernie"].is-char-pop .model-card__avatar img {
+  animation-name: charGentlePulse;
+}
+
+.detail-hero.is-char-pop .detail-hero__mascot {
+  animation: charPopBounce 0.5s cubic-bezier(0.22, 0.8, 0.36, 1);
+}
+
+.detail-hero[data-char-model="ernie"].is-char-pop .detail-hero__mascot {
+  animation-name: charGentlePulse;
+}
+
+/* 卡片角色台词气泡：沿用详情页玻璃气泡质感，锚定在右侧立绘区空白带 */
+.model-card__bubble {
+  position: absolute;
+  z-index: 5;
+  right: 12px;
+  bottom: 124px;
+  box-sizing: border-box;
+  width: 122px;
+  padding: 8px 11px;
+  border-radius: 13px;
+  border: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  background: color-mix(in srgb, var(--panel-bg) 86%, transparent);
+  box-shadow: var(--shadow-md, 0 10px 28px rgba(20, 16, 10, 0.14));
+  color: var(--text);
+  font-size: 12px;
+  line-height: 1.55;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  pointer-events: none;
+}
+
+.model-card__bubble.is-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.model-card__bubble::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: 22px;
+  width: 10px;
+  height: 10px;
+  transform: rotate(45deg);
+  border-right: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent);
+  background: color-mix(in srgb, var(--panel-bg) 88%, transparent);
+}
+
+html[data-theme="obsidian"] .model-card__bubble,
+html[data-theme="ink"] .model-card__bubble {
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+}
+
+@media (max-width: 1050px) and (min-width: 861px) {
+  /* 中窄桌面视口：人物收小 + 按钮多左移一点，给台词气泡留出不遮挡的空白区 */
+  .detail-hero .detail-hero__mascot {
+    height: 74%;
+  }
+
+  .detail-hero .detail-hero__actions {
+    margin-right: clamp(220px, 24vw, 270px);
+  }
+}
+
+@media (max-width: 860px) {
+  .detail-hero__mascot {
+    display: none;
+  }
+
+  .detail-hero__bubble {
+    display: none;
+  }
+
+  .detail-hero .detail-hero__actions {
+    margin-right: 0;
+  }
+
+  .model-card__figure {
+    height: 104px;
+    top: 46px;
+    right: -10px;
+  }
+
+  .model-card__bubble {
+    width: 100px;
+    right: 8px;
+    padding: 7px 8px;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+
+  .model-card:has(.model-card__figure) p {
+    padding-right: 92px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .detail-hero__mascot-fade img {
+    animation: none;
+  }
+
+  .detail-hero__mascot-fade {
+    transform: none;
+    transition: none;
+  }
+
+  .detail-hero__mascot:hover {
+    --char-scale: 1;
+  }
+
+  .detail-hero__bubble,
+  .model-card__bubble,
+  .model-card__figure,
+  .model-card__avatar,
+  .detail-hero__mascot {
+    transition: none;
+  }
+
+  .model-card__figure:hover {
+    transform: none;
+  }
+
+  .model-card.is-char-pop .model-card__figure img,
+  .model-card.is-char-pop .model-card__avatar img,
+  .detail-hero.is-char-pop .detail-hero__mascot {
+    animation: none;
+  }
+}

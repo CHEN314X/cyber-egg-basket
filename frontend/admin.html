@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="robots" content="noindex,nofollow">
+  <title>管理台｜赛博鸡蛋篮子</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("egg_theme");
+        document.documentElement.dataset.theme = ["obsidian", "ink", "silver", "ice"].indexOf(t) >= 0 ? t : "silver";
+        var l = localStorage.getItem("egg_light");
+        if (["champagne", "cryo", "aurora", "nebula"].indexOf(l) >= 0) document.documentElement.dataset.light = l;
+        if (localStorage.getItem("egg_motion") === "off") document.documentElement.dataset.motion = "off";
+      } catch (e) { document.documentElement.dataset.theme = "silver"; }
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/assets/css/app.css">
+  <link rel="stylesheet" href="/static/assets/css/admin.css">
+  <link rel="stylesheet" href="/static/assets/css/liquid.css">
+  <link rel="stylesheet" href="/static/assets/css/liquid-clear.css">
+</head>
+<body data-page="admin" class="admin-body">
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
+    <defs>
+      <filter id="lc-refract" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.0065 0.011" numOctaves="1" seed="8" result="noise"></feTurbulence>
+        <feGaussianBlur in="noise" stdDeviation="0.45" result="smooth"></feGaussianBlur>
+        <feDisplacementMap in="SourceGraphic" in2="smooth" scale="18" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+      <filter id="lc-refract-soft" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.008 0.014" numOctaves="1" seed="17" result="noise"></feTurbulence>
+        <feGaussianBlur in="noise" stdDeviation="0.55" result="smooth"></feGaussianBlur>
+        <feDisplacementMap in="SourceGraphic" in2="smooth" scale="11" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+      <filter id="lc-refract-float" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.009 0.016" numOctaves="1" seed="29" result="noise"></feTurbulence>
+        <feGaussianBlur in="noise" stdDeviation="0.6" result="smooth"></feGaussianBlur>
+        <feDisplacementMap in="SourceGraphic" in2="smooth" scale="7" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+    </defs>
+  </svg>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient__glow ambient__glow--yolk"></span>
+    <span class="ambient__glow ambient__glow--mint"></span>
+    <span class="ambient__grid"></span>
+    <span class="ambient__ribbon ambient__ribbon--a"></span>
+    <span class="ambient__ribbon ambient__ribbon--b"></span>
+    <span class="ambient__ribbon ambient__ribbon--c"></span>
+    <span class="ambient__orb ambient__orb--a"></span>
+    <span class="ambient__orb ambient__orb--b"></span>
+  </div>
+  <header class="site-header admin-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="赛博鸡蛋篮子首页">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40"><ellipse cx="15" cy="18" rx="6" ry="8" fill="#ffd166" transform="rotate(-18 15 18)"/><ellipse cx="26" cy="16" rx="6" ry="8" fill="#b7e3ff" transform="rotate(20 26 16)"/><path d="M7 22h26l-3.5 10a4 4 0 0 1-3.8 2.8H14.3A4 4 0 0 1 10.5 32Z" fill="#d99a4a"/><path d="M12 18c4-7 12-7 16 0" fill="none" stroke="#eab35b" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </span>
+        <span class="brand-text"><strong class="brand-name">赛博鸡蛋篮子</strong><small class="brand-en">ADMIN CONSOLE</small></span>
+      </a>
+      <div class="row gap-8">
+        <span class="chip chip--amber">仅管理员</span>
+        <button class="icon-btn theme-btn" type="button" data-theme-toggle aria-label="切换界面配色" aria-haspopup="true" aria-expanded="false" title="界面配色">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1.2a2 2 0 0 0 0-4H12a1.8 1.8 0 0 1 0-3.6h4.1A4.9 4.9 0 0 0 21 8.5C21 5.5 16.9 3 12 3Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="7.4" cy="10.1" r="1.1" fill="currentColor"/><circle cx="10.4" cy="6.8" r="1.1" fill="currentColor"/><circle cx="14.6" cy="6.8" r="1.1" fill="currentColor"/></svg>
+        </button>
+        <a class="btn btn--ghost btn--sm" href="/">返回前台</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="adminApp" class="container admin-main">
+    <section id="adminLogin" class="panel admin-login">
+      <p class="eyebrow">ADMIN ACCESS</p>
+      <h1>管理台</h1>
+      <p class="muted">审核福利、处理用户提交、预览并导入外部公开线索。令牌只保存在本机浏览器，不会写入页面源码。</p>
+      <form id="adminLoginForm" class="stack-16 mt-18">
+        <label class="field">
+          <span class="field-label">管理员令牌</span>
+          <input id="adminTokenInput" class="input" name="token" type="password" autocomplete="current-password" placeholder="输入 EGG_ADMIN_TOKEN" required>
+        </label>
+        <button class="btn btn--primary w-100" type="submit">进入管理台</button>
+        <p id="adminLoginError" class="form-error" role="alert" hidden></p>
+      </form>
+      <p class="small muted mt-16">令牌由服务端环境变量 <code>EGG_ADMIN_TOKEN</code> 提供；本地未设置时使用演示令牌 <code>egg-admin-demo</code>，公开部署务必覆盖。</p>
+    </section>
+
+    <div id="adminDashboard" hidden>
+      <div class="admin-heading">
+        <div>
+          <p class="eyebrow">CONTROL ROOM</p>
+          <h1>证据与队列</h1>
+          <p class="muted">公开层只展示已核验福利；这里负责把关来源、额度与状态。</p>
+        </div>
+        <button id="adminLogout" class="btn btn--ghost btn--sm" type="button">退出登录</button>
+      </div>
+
+      <div id="adminStats" class="admin-stat-grid"></div>
+
+      <div class="segmented admin-tabs" role="tablist" aria-label="管理台分区">
+        <button type="button" role="tab" class="is-active" data-admin-tab="review" aria-selected="true">福利核验</button>
+        <button type="button" role="tab" data-admin-tab="import" aria-selected="false">外部线索导入</button>
+        <button type="button" role="tab" data-admin-tab="submissions" aria-selected="false">用户提交</button>
+        <button type="button" role="tab" data-admin-tab="profiles" aria-selected="false">模型档案</button>
+        <button type="button" role="tab" data-admin-tab="leaderboard" aria-selected="false">全球榜单</button>
+        <button type="button" role="tab" data-admin-tab="logs" aria-selected="false">批次与日志</button>
+      </div>
+
+      <section class="admin-panel" data-admin-panel="review">
+        <div class="section-head compact">
+          <div><p class="eyebrow">VERIFY</p><h2>待核验福利</h2></div>
+          <button id="adminRefresh" class="btn btn--ghost btn--sm" type="button">刷新队列</button>
+        </div>
+        <div id="adminBenefitList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel" data-admin-panel="import" hidden>
+        <div class="section-head compact">
+          <div><p class="eyebrow">OPEN DATA INTAKE</p><h2>导入公开线索</h2></div>
+        </div>
+        <p class="notice">外部数据只作为“发现线索”。预览会解析 JSON / YAML / Markdown、识别国产模型与平台、检查链接、标记重复与超范围条目；提交后只会进入“待核验”，不会直接公开为有效福利。</p>
+        <div class="admin-import-grid">
+          <form id="adminImportForm" class="panel stack-16">
+            <div class="form-grid">
+              <label class="field">
+                <span class="field-label">数据格式</span>
+                <select id="importFormat" class="select" name="format">
+                  <option value="auto">自动识别</option>
+                  <option value="json">JSON</option>
+                  <option value="yaml">YAML</option>
+                  <option value="markdown">Markdown 表格</option>
+                </select>
+              </label>
+              <label class="field">
+                <span class="field-label">来源名称</span>
+                <input id="importSourceName" name="source_name" type="text" maxlength="160" placeholder="例如：社区公开清单 / 自有 Excel">
+              </label>
+            </div>
+            <label class="field">
+              <span class="field-label">导入内容</span>
+              <textarea id="importContent" name="content" rows="14" required placeholder='[{"name":"GLM 免费模型体验","model":"GLM-4.7-Flash","platform":"智谱 BigModel","claim_url":"https://docs.bigmodel.cn/...","description":"新用户可体验免费模型","evidence_url":"https://docs.bigmodel.cn/...","updated_at":"2026-12-17"}]'></textarea>
+            </label>
+            <div class="row wrap gap-8">
+              <button class="btn btn--primary" type="submit">解析并预览</button>
+              <button id="adminCommitBtn" class="btn btn--ghost" type="button" disabled>将审核通过条目写入待核验队列</button>
+              <button id="adminSampleBtn" class="btn btn--quiet btn--sm" type="button">填入示例</button>
+            </div>
+            <p id="adminImportMessage" class="form-message" role="status" hidden></p>
+          </form>
+          <div class="panel admin-preview-panel">
+            <div class="flex-between"><div><p class="eyebrow">PREVIEW</p><h3>解析预览</h3></div><span id="adminPreviewSummary" class="chip chip--dim">尚未预览</span></div>
+            <div id="adminPreviewList" class="admin-preview-list"><p class="muted small">在左侧粘贴内容后点击“解析并预览”。</p></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="admin-panel" data-admin-panel="submissions" hidden>
+        <div class="section-head compact">
+          <div><p class="eyebrow">COMMUNITY SUBMISSIONS</p><h2>用户提交线索</h2></div>
+        </div>
+        <div id="adminSubmissionList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel" data-admin-panel="logs" hidden>
+        <div class="section-head compact">
+          <div><p class="eyebrow">TRACE</p><h2>导入批次与审计日志</h2></div>
+        </div>
+        <div id="adminBatchList" class="admin-list"></div>
+        <div id="adminLogList" class="admin-list mt-18"></div>
+      </section>
+
+      <section class="admin-panel" data-admin-panel="profiles" hidden>
+        <div class="section-head compact">
+          <div><p class="eyebrow">MODEL DOSSIERS</p><h2>技术档案审核</h2><p class="small muted">草稿 → 待审核 → 已发布；驳回后回到草稿修正。所有发布都必须先补齐训练、评估与来源字段。</p></div>
+          <div class="row wrap gap-8">
+            <select id="adminProfileFilter" class="select admin-select" aria-label="筛选档案状态">
+              <option value="all">全部状态</option>
+              <option value="draft">草稿</option>
+              <option value="pending">待审核</option>
+              <option value="published">已发布</option>
+              <option value="rejected">已驳回</option>
+            </select>
+            <button id="adminNewProfile" class="btn btn--primary btn--sm" type="button">新建档案</button>
+          </div>
+        </div>
+        <div id="adminProfileList" class="admin-list"></div>
+      </section>
+
+      <section class="admin-panel" data-admin-panel="leaderboard" hidden>
+        <div class="section-head compact">
+          <div><p class="eyebrow">INDEPENDENT RANKINGS</p><h2>全球模型榜同步</h2><p class="small muted">AA 与 LMArena 独立来源、独立快照，绝不互相填补。抓取或解析失败时保留上一成功快照并记录失败原因。</p></div>
+        </div>
+        <div class="admin-lb-bar">
+          <div id="adminLbSources" class="leaderboard-source-tabs" role="tablist" aria-label="榜单来源"></div>
+          <button id="adminLbSync" class="btn btn--primary btn--sm" type="button">立即同步当前来源</button>
+        </div>
+        <p id="adminLbMessage" class="form-message" role="status" hidden></p>
+        <div id="adminLbSummary" class="admin-lb-summary mt-14"></div>
+        <details class="glass admin-lb-manual mt-14">
+          <summary>可选：使用本地 HTML 进行离线同步（网络失败时的后备）</summary>
+          <div class="stack-12 mt-12">
+            <label class="field"><span class="field-label">选择本地 HTML 文件</span><input id="adminLbFile" type="file" accept=".html,.htm,text/html"></label>
+            <label class="field"><span class="field-label">或粘贴来源页 HTML（仅用于解析，不会执行脚本）</span><textarea id="adminLbHtml" rows="5" placeholder="留空则实时抓取来源页面"></textarea></label>
+          </div>
+        </details>
+        <div class="admin-lb-grid mt-14">
+          <div class="panel">
+            <div class="section-head compact"><div><p class="eyebrow">SNAPSHOTS</p><h3>历史快照与回滚</h3></div></div>
+            <div id="adminLbHistory" class="admin-list"></div>
+          </div>
+          <div class="panel">
+            <div class="section-head compact"><div><p class="eyebrow">PREVIEW</p><h3>当前前 10 名</h3></div></div>
+            <div id="adminLbPreview" class="table-scroll"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="adminProfileDialog" class="admin-dialog glass" aria-labelledby="adminProfileDialogTitle">
+    <form id="adminProfileForm" class="stack-16" novalidate>
+      <div class="dialog-head">
+        <div><p class="eyebrow">DOSSIER EDITOR</p><h2 id="adminProfileDialogTitle">编辑技术档案</h2></div>
+        <button id="adminProfileClose" class="icon-btn" type="button" aria-label="关闭">×</button>
+      </div>
+      <input id="profileId" type="hidden">
+      <p id="adminProfileMsg" class="form-message" role="alert" hidden></p>
+      <div class="form-grid">
+        <label class="field"><span class="field-label">模型家族 *</span><select id="profileModelId" class="select" required></select></label>
+        <label class="field"><span class="field-label">代表版本 *</span><input id="profileVersion" type="text" maxlength="120" required placeholder="例如：DeepSeek-V3（671B 代表版本）"></label>
+        <label class="field"><span class="field-label">架构</span><input id="profileArchitecture" type="text" maxlength="300"></label>
+        <label class="field"><span class="field-label">模态</span><input id="profileModalities" type="text" maxlength="200"></label>
+        <label class="field"><span class="field-label">总参数</span><input id="profileTotalParams" type="text" maxlength="100"></label>
+        <label class="field"><span class="field-label">激活参数</span><input id="profileActiveParams" type="text" maxlength="100"></label>
+        <label class="field"><span class="field-label">上下文长度</span><input id="profileContext" type="text" maxlength="150"></label>
+        <label class="field"><span class="field-label">许可</span><input id="profileLicense" type="text" maxlength="160"></label>
+        <label class="field"><span class="field-label">开放状态</span><input id="profileOpenSource" type="text" maxlength="180"></label>
+        <label class="field"><span class="field-label">部署门槛</span><input id="profileDeployment" type="text" maxlength="300"></label>
+        <label class="field"><span class="field-label">推理控制</span><input id="profileReasoning" type="text" maxlength="300"></label>
+        <label class="field"><span class="field-label">适用场景（定位）</span><input id="profilePositioning" type="text" maxlength="300"></label>
+      </div>
+      <label class="field"><span class="field-label">一句话结论</span><input id="profileBottomLine" type="text" maxlength="400"></label>
+      <details open>
+        <summary>训练与透明度</summary>
+        <div class="form-grid mt-10">
+          <label class="field"><span class="field-label">训练数据概述</span><textarea id="profileTrainingData" rows="3" maxlength="1200"></textarea></label>
+          <label class="field"><span class="field-label">预训练</span><textarea id="profilePretraining" rows="3" maxlength="1200"></textarea></label>
+          <label class="field"><span class="field-label">后训练</span><textarea id="profilePostTraining" rows="3" maxlength="1200"></textarea></label>
+          <label class="field"><span class="field-label">优化技术</span><textarea id="profileOptimization" rows="3" maxlength="1200"></textarea></label>
+        </div>
+        <label class="field mt-10"><span class="field-label">披露程度</span><input id="profileDisclosure" type="text" maxlength="300"></label>
+      </details>
+      <details>
+        <summary>能力评估（每行一条）</summary>
+        <div class="form-grid mt-10">
+          <label class="field"><span class="field-label">显著优点</span><textarea id="profileStrengths" rows="3"></textarea></label>
+          <label class="field"><span class="field-label">显著缺点</span><textarea id="profileWeaknesses" rows="3"></textarea></label>
+          <label class="field"><span class="field-label">适用场景</span><textarea id="profileUseCases" rows="3"></textarea></label>
+          <label class="field"><span class="field-label">不适用场景</span><textarea id="profileAvoidScenarios" rows="3"></textarea></label>
+        </div>
+      </details>
+      <details open>
+        <summary>资料来源（至少 1 条，每条需标题与 http(s) 网址）</summary>
+        <div id="profileSourceRows" class="stack-10 mt-10"></div>
+        <button id="addProfileSource" class="btn btn--ghost btn--sm mt-10" type="button">+ 添加来源</button>
+      </details>
+      <label class="field"><span class="field-label">审核备注</span><input id="profileReviewNote" type="text" maxlength="500"></label>
+      <div class="dialog-actions">
+        <button id="adminProfileCancel" class="btn btn--ghost" type="button">取消</button>
+        <button class="btn btn--primary" type="submit">保存档案</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="adminNotice" class="toast-root" aria-live="polite"></div>
+  <script type="module" src="/static/assets/js/admin.js"></script>
+</body>
+</html>

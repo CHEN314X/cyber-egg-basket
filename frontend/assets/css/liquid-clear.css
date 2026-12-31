@@ -1,0 +1,674 @@
+/* ==========================================================================
+   Liquid Clear · 纯折射液态玻璃材质层（最后加载，前台与管理台共用）
+   - 所有 backdrop-filter 仅使用 SVG 光学位移 url() + saturate()/brightness()，
+     绝不使用 blur() 毛玻璃模糊；模糊只出现在环境光的柔光晕染（非 backdrop）。
+   - 前台通过覆盖 liquid-2026.css 的 --lg-* 材质令牌降低填充 alpha，
+     完整保留 12 月 24 日新版四套主题（silver / ice / obsidian / ink）的配色、
+     渐变、圆角、边框与阴影结构；同时兼容管理台的 liquid.css 令牌。
+   - 人物立绘（.model-card__figure / .model-card__avatar / .detail-hero__mascot）
+     位于玻璃填充层之上，不被折射滤镜扭曲，清晰可见。
+   ========================================================================== */
+
+:root {
+  --lc-filter-content: url(#lc-refract) saturate(1.32) brightness(1.03);
+  --lc-filter-soft: url(#lc-refract-soft) saturate(1.36) brightness(1.04);
+  --lc-filter-float: url(#lc-refract-float) saturate(1.18) brightness(1.02);
+  --lc-filter-lens: url(#lc-refract-float) saturate(1.28) brightness(1.05);
+}
+
+/* --------------------------------------------------------------------------
+   1. Per-theme liquid tokens (preserve liquid-2026 palette, lower fill alpha)
+   -------------------------------------------------------------------------- */
+html[data-theme="silver"] {
+  --lc-card-top: rgba(255, 255, 255, .40);
+  --lc-card-bottom: rgba(238, 250, 250, .19);
+  --lc-content-solid: rgba(255, 255, 255, .25);
+  --lc-shell-top: rgba(255, 255, 255, .48);
+  --lc-shell-mid: rgba(240, 249, 250, .24);
+  --lc-shell-end: rgba(210, 236, 240, .20);
+  --lc-header-fill: rgba(248, 253, 253, .42);
+  --lc-dock-fill: rgba(248, 253, 253, .42);
+  --lc-stats-bg: rgba(255, 255, 255, .20);
+  --lc-footer-bg: rgba(247, 253, 253, .22);
+  --lc-input-bg: rgba(255, 255, 255, .36);
+  --lc-icon-bg: rgba(255, 255, 255, .28);
+  --lc-popover-bg: rgba(248, 253, 253, .88);
+  --lc-modal-bg: rgba(248, 253, 253, .91);
+  --lc-filter-bg: rgba(255, 255, 255, .22);
+  --lc-bevel-inset:
+    inset 0 1px 0 rgba(255, 255, 255, .88),
+    inset 1px 0 0 rgba(255, 255, 255, .36),
+    inset -1px 0 0 rgba(255, 255, 255, .36),
+    inset 0 -1px 0 rgba(255, 255, 255, .44);
+  --lc-ribbon-1: 72, 196, 178;
+  --lc-ribbon-1-a: .18;
+  --lc-ribbon-2: 118, 188, 236;
+  --lc-ribbon-2-a: .16;
+  --lc-ribbon-hi: 255, 255, 255;
+  --lc-ribbon-hi-a: .58;
+  --lc-ribbon-edge: .44;
+  --lc-orb-rgb: 120, 198, 212;
+  --lc-orb-a: .20;
+  --lc-rim-op: .56;
+
+  --lg-card-top: var(--lc-card-top);
+  --lg-card-bottom: var(--lc-card-bottom);
+  --lg-shell-top: var(--lc-shell-top);
+  --lg-shell-mid: var(--lc-shell-mid);
+  --lg-shell-end: var(--lc-shell-end);
+  --lg-header-bg: var(--lc-header-fill);
+  --lg-dock-bg: var(--lc-dock-fill);
+  --lg-stats-bg: var(--lc-stats-bg);
+  --lg-footer-bg: var(--lc-footer-bg);
+  --lg-input-bg: var(--lc-input-bg);
+  --lg-icon-bg: var(--lc-icon-bg);
+  --lg-popover-bg: var(--lc-popover-bg);
+
+  --content-bg: var(--lc-content-solid);
+  --filter-bg: var(--lc-filter-bg);
+  --header-bg: var(--lc-header-fill);
+  --dock-bg: var(--lc-dock-fill);
+  --footer-bg: var(--lc-footer-bg);
+  --input-bg: var(--lc-input-bg);
+}
+
+html[data-theme="ice"] {
+  --lc-card-top: rgba(255, 255, 255, .40);
+  --lc-card-bottom: rgba(236, 246, 255, .19);
+  --lc-content-solid: rgba(255, 255, 255, .25);
+  --lc-shell-top: rgba(255, 255, 255, .48);
+  --lc-shell-mid: rgba(236, 246, 254, .24);
+  --lc-shell-end: rgba(206, 229, 250, .20);
+  --lc-header-fill: rgba(246, 251, 255, .42);
+  --lc-dock-fill: rgba(247, 252, 255, .42);
+  --lc-stats-bg: rgba(255, 255, 255, .20);
+  --lc-footer-bg: rgba(244, 250, 255, .22);
+  --lc-input-bg: rgba(255, 255, 255, .36);
+  --lc-icon-bg: rgba(255, 255, 255, .28);
+  --lc-popover-bg: rgba(246, 252, 255, .89);
+  --lc-modal-bg: rgba(246, 252, 255, .91);
+  --lc-filter-bg: rgba(255, 255, 255, .22);
+  --lc-bevel-inset:
+    inset 0 1px 0 rgba(255, 255, 255, .90),
+    inset 1px 0 0 rgba(255, 255, 255, .38),
+    inset -1px 0 0 rgba(255, 255, 255, .38),
+    inset 0 -1px 0 rgba(255, 255, 255, .46);
+  --lc-ribbon-1: 86, 186, 235;
+  --lc-ribbon-1-a: .17;
+  --lc-ribbon-2: 112, 212, 228;
+  --lc-ribbon-2-a: .15;
+  --lc-ribbon-hi: 255, 255, 255;
+  --lc-ribbon-hi-a: .58;
+  --lc-ribbon-edge: .44;
+  --lc-orb-rgb: 112, 184, 236;
+  --lc-orb-a: .20;
+  --lc-rim-op: .56;
+
+  --lg-card-top: var(--lc-card-top);
+  --lg-card-bottom: var(--lc-card-bottom);
+  --lg-shell-top: var(--lc-shell-top);
+  --lg-shell-mid: var(--lc-shell-mid);
+  --lg-shell-end: var(--lc-shell-end);
+  --lg-header-bg: var(--lc-header-fill);
+  --lg-dock-bg: var(--lc-dock-fill);
+  --lg-stats-bg: var(--lc-stats-bg);
+  --lg-footer-bg: var(--lc-footer-bg);
+  --lg-input-bg: var(--lc-input-bg);
+  --lg-icon-bg: var(--lc-icon-bg);
+  --lg-popover-bg: var(--lc-popover-bg);
+
+  --content-bg: var(--lc-content-solid);
+  --filter-bg: var(--lc-filter-bg);
+  --header-bg: var(--lc-header-fill);
+  --dock-bg: var(--lc-dock-fill);
+  --footer-bg: var(--lc-footer-bg);
+  --input-bg: var(--lc-input-bg);
+}
+
+html[data-theme="obsidian"] {
+  --lc-card-top: rgba(27, 51, 65, .34);
+  --lc-card-bottom: rgba(10, 25, 36, .20);
+  --lc-content-solid: rgba(18, 38, 52, .26);
+  --lc-shell-top: rgba(27, 51, 65, .40);
+  --lc-shell-mid: rgba(10, 26, 38, .24);
+  --lc-shell-end: rgba(6, 20, 28, .28);
+  --lc-header-fill: rgba(12, 27, 39, .42);
+  --lc-dock-fill: rgba(11, 24, 35, .40);
+  --lc-stats-bg: rgba(20, 42, 56, .22);
+  --lc-footer-bg: rgba(4, 14, 22, .24);
+  --lc-input-bg: rgba(12, 28, 40, .40);
+  --lc-icon-bg: rgba(27, 51, 65, .30);
+  --lc-popover-bg: rgba(9, 23, 34, .88);
+  --lc-modal-bg: rgba(10, 24, 36, .91);
+  --lc-filter-bg: rgba(16, 34, 48, .30);
+  --lc-bevel-inset:
+    inset 0 1px 0 rgba(228, 254, 250, .24),
+    inset 1px 0 0 rgba(190, 240, 236, .11),
+    inset -1px 0 0 rgba(190, 240, 236, .11),
+    inset 0 -1px 0 rgba(102, 221, 200, .14);
+  --lc-ribbon-1: 102, 221, 200;
+  --lc-ribbon-1-a: .14;
+  --lc-ribbon-2: 92, 168, 232;
+  --lc-ribbon-2-a: .12;
+  --lc-ribbon-hi: 216, 252, 248;
+  --lc-ribbon-hi-a: .26;
+  --lc-ribbon-edge: .24;
+  --lc-orb-rgb: 102, 221, 200;
+  --lc-orb-a: .24;
+  --lc-rim-op: .52;
+
+  --lg-card-top: var(--lc-card-top);
+  --lg-card-bottom: var(--lc-card-bottom);
+  --lg-shell-top: var(--lc-shell-top);
+  --lg-shell-mid: var(--lc-shell-mid);
+  --lg-shell-end: var(--lc-shell-end);
+  --lg-header-bg: var(--lc-header-fill);
+  --lg-dock-bg: var(--lc-dock-fill);
+  --lg-stats-bg: var(--lc-stats-bg);
+  --lg-footer-bg: var(--lc-footer-bg);
+  --lg-input-bg: var(--lc-input-bg);
+  --lg-icon-bg: var(--lc-icon-bg);
+  --lg-popover-bg: var(--lc-popover-bg);
+
+  --content-bg: var(--lc-content-solid);
+  --filter-bg: var(--lc-filter-bg);
+  --header-bg: var(--lc-header-fill);
+  --dock-bg: var(--lc-dock-fill);
+  --footer-bg: var(--lc-footer-bg);
+  --input-bg: var(--lc-input-bg);
+}
+
+html[data-theme="ink"] {
+  --lc-card-top: rgba(19, 45, 78, .34);
+  --lc-card-bottom: rgba(7, 23, 45, .20);
+  --lc-content-solid: rgba(14, 34, 62, .26);
+  --lc-shell-top: rgba(19, 44, 78, .40);
+  --lc-shell-mid: rgba(8, 25, 48, .24);
+  --lc-shell-end: rgba(4, 17, 35, .28);
+  --lc-header-fill: rgba(10, 29, 51, .44);
+  --lc-dock-fill: rgba(9, 24, 43, .40);
+  --lc-stats-bg: rgba(16, 40, 72, .22);
+  --lc-footer-bg: rgba(3, 12, 26, .24);
+  --lc-input-bg: rgba(10, 26, 48, .40);
+  --lc-icon-bg: rgba(19, 45, 78, .30);
+  --lc-popover-bg: rgba(8, 24, 43, .89);
+  --lc-modal-bg: rgba(9, 26, 47, .91);
+  --lc-filter-bg: rgba(14, 34, 62, .30);
+  --lc-bevel-inset:
+    inset 0 1px 0 rgba(222, 242, 255, .24),
+    inset 1px 0 0 rgba(180, 218, 255, .11),
+    inset -1px 0 0 rgba(180, 218, 255, .11),
+    inset 0 -1px 0 rgba(103, 192, 235, .14);
+  --lc-ribbon-1: 103, 192, 235;
+  --lc-ribbon-1-a: .14;
+  --lc-ribbon-2: 116, 152, 248;
+  --lc-ribbon-2-a: .12;
+  --lc-ribbon-hi: 214, 238, 255;
+  --lc-ribbon-hi-a: .26;
+  --lc-ribbon-edge: .24;
+  --lc-orb-rgb: 103, 192, 235;
+  --lc-orb-a: .24;
+  --lc-rim-op: .52;
+
+  --lg-card-top: var(--lc-card-top);
+  --lg-card-bottom: var(--lc-card-bottom);
+  --lg-shell-top: var(--lc-shell-top);
+  --lg-shell-mid: var(--lc-shell-mid);
+  --lg-shell-end: var(--lc-shell-end);
+  --lg-header-bg: var(--lc-header-fill);
+  --lg-dock-bg: var(--lc-dock-fill);
+  --lg-stats-bg: var(--lc-stats-bg);
+  --lg-footer-bg: var(--lc-footer-bg);
+  --lg-input-bg: var(--lc-input-bg);
+  --lg-icon-bg: var(--lc-icon-bg);
+  --lg-popover-bg: var(--lc-popover-bg);
+
+  --content-bg: var(--lc-content-solid);
+  --filter-bg: var(--lc-filter-bg);
+  --header-bg: var(--lc-header-fill);
+  --dock-bg: var(--lc-dock-fill);
+  --footer-bg: var(--lc-footer-bg);
+  --input-bg: var(--lc-input-bg);
+}
+
+/* --------------------------------------------------------------------------
+   2. Ambient optical scene · flowing light ribbons + thin lens orbs
+   -------------------------------------------------------------------------- */
+body.admin-body {
+  background: transparent;
+}
+.admin-main { position: relative; z-index: 1; }
+
+.ambient__ribbon {
+  position: absolute;
+  left: -22vw;
+  width: 144vw;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(var(--lc-ribbon-1), 0) 0%,
+    rgba(var(--lc-ribbon-1), var(--lc-ribbon-1-a)) 17%,
+    rgba(var(--lc-ribbon-hi), var(--lc-ribbon-hi-a)) 33%,
+    rgba(var(--lc-ribbon-2), var(--lc-ribbon-2-a)) 55%,
+    rgba(var(--lc-ribbon-1), var(--lc-ribbon-1-a)) 78%,
+    rgba(var(--lc-ribbon-1), 0) 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(var(--lc-ribbon-hi), var(--lc-ribbon-edge)),
+    inset 0 -1px 0 rgba(var(--lc-ribbon-2), var(--lc-ribbon-2-a));
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .42) 20%, #000 46%, rgba(0, 0, 0, .52) 74%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, .42) 20%, #000 46%, rgba(0, 0, 0, .52) 74%, transparent 100%);
+}
+.ambient__ribbon--a {
+  top: 11vh;
+  height: clamp(68px, 8vw, 108px);
+  rotate: -18deg;
+  translate: calc(var(--parallax-x, 0px) * 1.2) calc(var(--parallax-y, 0px) * 1.2);
+  animation: lcAmbientFlowA 28s ease-in-out infinite alternate;
+}
+.ambient__ribbon--b {
+  top: 56vh;
+  left: -30vw;
+  height: clamp(84px, 9vw, 128px);
+  rotate: 14deg;
+  translate: calc(var(--parallax-x, 0px) * -1) calc(var(--parallax-y, 0px) * -.8);
+  animation: lcAmbientFlowB 34s ease-in-out infinite alternate;
+}
+.ambient__ribbon--c {
+  top: 33vh;
+  left: 4vw;
+  width: 132vw;
+  height: clamp(46px, 5vw, 72px);
+  rotate: -27deg;
+  opacity: .85;
+  translate: calc(var(--parallax-x, 0px) * 1.6) calc(var(--parallax-y, 0px) * 1.1);
+  animation: lcAmbientFlowC 23s ease-in-out infinite alternate;
+}
+.ambient__orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1px solid rgba(var(--lc-ribbon-hi), var(--lc-ribbon-edge));
+  background:
+    radial-gradient(circle at 30% 26%, rgba(var(--lc-ribbon-hi), .14), rgba(var(--lc-orb-rgb), .045) 42%, transparent 70%),
+    radial-gradient(circle at 78% 82%, rgba(var(--lc-ribbon-2), .12), transparent 52%);
+  box-shadow:
+    inset 0 1px 1px rgba(var(--lc-ribbon-hi), var(--lc-ribbon-edge)),
+    inset 0 -18px 40px -30px rgba(var(--lc-orb-rgb), var(--lc-orb-a)),
+    0 0 80px -40px rgba(var(--lc-orb-rgb), var(--lc-orb-a));
+}
+.ambient__orb--a {
+  width: min(760px, 78vw);
+  aspect-ratio: 1;
+  right: -18vw;
+  top: -14vh;
+  animation: lcOrbFloatA 38s ease-in-out infinite alternate;
+}
+.ambient__orb--b {
+  width: min(560px, 64vw);
+  aspect-ratio: 1;
+  left: -15vw;
+  top: 52vh;
+  opacity: .86;
+  animation: lcOrbFloatB 32s ease-in-out infinite alternate;
+}
+
+@keyframes lcAmbientFlowA {
+  0% { transform: translate3d(-2.5%, -12px, 0); }
+  50% { transform: translate3d(1.5%, 10px, 0); }
+  100% { transform: translate3d(3.5%, -6px, 0); }
+}
+@keyframes lcAmbientFlowB {
+  0% { transform: translate3d(3%, 10px, 0); }
+  50% { transform: translate3d(-2%, -12px, 0); }
+  100% { transform: translate3d(-4%, 6px, 0); }
+}
+@keyframes lcAmbientFlowC {
+  from { transform: translate3d(-3%, -8px, 0); }
+  to { transform: translate3d(3.5%, 14px, 0); }
+}
+@keyframes lcOrbFloatA {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(-4vw, 6vh, 0) scale(1.05); }
+}
+@keyframes lcOrbFloatB {
+  from { transform: translate3d(0, 0, 0) scale(1.03); }
+  to { transform: translate3d(4vw, -5vh, 0) scale(.97); }
+}
+
+/* --------------------------------------------------------------------------
+   3. Tier 1 · content liquid glass (pure refraction, crisp text & portraits)
+   -------------------------------------------------------------------------- */
+html[data-theme] :is(
+  .glass, .card, .card.glass, .model-card, .benefit-row, .method-card, .activity-card,
+  .entry-card, .check-item, .how-step, .admin-card, .admin-panel, .section-card,
+  .profile-card, .profile-hero, .leaderboard-meta, .leaderboard-history,
+  .compare-picker-panel, .radar-stat, .benefit-card, .source-card, .leaderboard-card,
+  .model-dossier, .detail-hero, .admin-stat, .error-panel
+) {
+  backdrop-filter: var(--lc-filter-content);
+  -webkit-backdrop-filter: var(--lc-filter-content);
+  box-shadow: var(--lg-card-shadow, var(--content-shadow, var(--shadow-md))), var(--lc-bevel-inset);
+}
+
+html[data-theme] .card.glass:hover,
+html[data-theme] .model-card:hover,
+html[data-theme] .benefit-row:hover,
+html[data-theme] :is(.card, .method-card, .activity-card, .glass.panel):hover {
+  box-shadow: var(--lg-card-hover-shadow, var(--shadow-lg, var(--shadow-md))), var(--lc-bevel-inset);
+}
+
+/* Admin-only surfaces (liquid.css tokens) also pick up card refraction cleanly */
+body.admin-body .admin-card,
+body.admin-body .admin-stat {
+  background: linear-gradient(150deg, var(--lc-card-top), var(--lc-card-bottom));
+}
+
+/* Hero shell: soft refraction + original Dec-24 shell gradient via --lg-shell-* */
+html[data-theme] .hero {
+  backdrop-filter: var(--lc-filter-soft);
+  -webkit-backdrop-filter: var(--lc-filter-soft);
+}
+html[data-theme] .hero .stat-strip.glass,
+html[data-theme] .stat-strip.glass {
+  backdrop-filter: var(--lc-filter-content);
+  -webkit-backdrop-filter: var(--lc-filter-content);
+}
+html[data-theme] .stat-strip .stat-cell {
+  background: rgba(var(--gloss-rgb), .035);
+}
+.hero-visual::before,
+.basket-stage::before,
+.basket-stage::after {
+  backdrop-filter: var(--lc-filter-lens);
+  -webkit-backdrop-filter: var(--lc-filter-lens);
+}
+
+/* --------------------------------------------------------------------------
+   4. Tier 2 · functional glass (header, dock, toolbars, footer)
+   -------------------------------------------------------------------------- */
+html[data-theme] .site-header,
+body.admin-body .site-header {
+  background-color: var(--lc-header-fill);
+  backdrop-filter: var(--lc-filter-soft);
+  -webkit-backdrop-filter: var(--lc-filter-soft);
+}
+html[data-theme] .site-nav,
+body.admin-body .site-nav {
+  background-color: var(--lc-dock-fill);
+  backdrop-filter: var(--lc-filter-soft);
+  -webkit-backdrop-filter: var(--lc-filter-soft);
+}
+html[data-theme] .mobile-dock {
+  background-color: var(--lc-dock-fill);
+  backdrop-filter: var(--lc-filter-soft);
+  -webkit-backdrop-filter: var(--lc-filter-soft);
+}
+html[data-theme] .site-footer,
+body.admin-body .site-footer {
+  background-color: var(--lc-footer-bg);
+  backdrop-filter: var(--lc-filter-soft);
+  -webkit-backdrop-filter: var(--lc-filter-soft);
+}
+html[data-theme] .toolbar,
+html[data-theme] .filter-bar,
+html[data-theme] .admin-toolbar,
+html[data-theme] .profile-toolbar,
+.compare-scene-bar {
+  backdrop-filter: var(--lc-filter-soft);
+  -webkit-backdrop-filter: var(--lc-filter-soft);
+}
+.orbit-tag, .basket-caption,
+.hero-visual .basket-caption {
+  backdrop-filter: var(--lc-filter-soft);
+  -webkit-backdrop-filter: var(--lc-filter-soft);
+}
+@media (max-width: 900px) {
+  html[data-theme] .mobile-action-bar {
+    background-color: color-mix(in srgb, var(--lc-dock-fill) 45%, var(--surface-solid));
+    backdrop-filter: var(--lc-filter-soft);
+    -webkit-backdrop-filter: var(--lc-filter-soft);
+  }
+}
+/* Sticky sub-navigation: no refraction so scrolling text never wobbles under labels */
+html[data-theme] .detail-tabs,
+.detail-tabs {
+  background-color: color-mix(in srgb, var(--surface-solid) 86%, transparent);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.app-shell::before {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* --------------------------------------------------------------------------
+   5. Tier 3 · floating menus, modals and overlays (readability first)
+   -------------------------------------------------------------------------- */
+html[data-theme] .more-menu,
+html[data-theme] .theme-popover,
+html[data-theme] .site-nav .nav-tip,
+body.admin-body .more-menu,
+body.admin-body .theme-popover,
+.toast {
+  background-color: var(--lc-popover-bg);
+  backdrop-filter: var(--lc-filter-float);
+  -webkit-backdrop-filter: var(--lc-filter-float);
+}
+
+/* Full-width mobile nav menu: dense near-solid glass tint, no refraction (no text collision) */
+html[data-theme] .mobile-panel,
+body.admin-body .mobile-panel {
+  background-color: var(--surface-solid);
+  background-image: linear-gradient(180deg, rgba(var(--gloss-rgb), .08), transparent 18%);
+  border: 1px solid var(--lg-shell-border, var(--line));
+  border-radius: 24px;
+  box-shadow: var(--shadow-lg), var(--lc-bevel-inset);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html[data-theme] .modal,
+.modal {
+  background-color: var(--lc-modal-bg);
+  backdrop-filter: var(--lc-filter-float);
+  -webkit-backdrop-filter: var(--lc-filter-float);
+}
+.modal-backdrop,
+html[data-theme] .modal-backdrop {
+  background: rgba(4, 10, 17, .48);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html[data-theme] dialog.admin-dialog,
+body.admin-body dialog.admin-dialog,
+dialog.admin-dialog {
+  position: fixed;
+  inset: 0;
+  width: min(920px, calc(100vw - 32px));
+  max-width: none;
+  max-height: min(88dvh, 900px);
+  margin: auto;
+  padding: 24px 26px;
+  border-radius: 24px;
+  color: var(--text);
+  background-color: var(--lc-modal-bg);
+  border: 1px solid var(--lg-card-border, var(--glass-2-border, var(--line)));
+  box-shadow: var(--shadow-lg), var(--lc-bevel-inset);
+  backdrop-filter: var(--lc-filter-float) !important;
+  -webkit-backdrop-filter: var(--lc-filter-float) !important;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+dialog.admin-dialog::backdrop {
+  background: rgba(4, 10, 17, .52);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Character speech bubble: clean glass without blur or heavy distortion */
+.detail-hero__bubble,
+html[data-theme] .model-card__bubble {
+  background-color: color-mix(in srgb, var(--surface-solid) 86%, transparent);
+  backdrop-filter: var(--lc-filter-float);
+  -webkit-backdrop-filter: var(--lc-filter-float);
+  box-shadow: var(--shadow-md, 0 12px 30px rgba(0, 0, 0, .16)), inset 0 1px 0 rgba(var(--gloss-rgb), .28);
+}
+
+/* --------------------------------------------------------------------------
+   6. Nested controls & character layers (never stack backdrop filters)
+   -------------------------------------------------------------------------- */
+.nav-pill,
+.site-nav .nav-pill,
+.mobile-dock .nav-pill,
+.chip,
+html[data-theme] .chip,
+.badge,
+html[data-theme] .badge,
+.header-search,
+.header-search:focus-within,
+.icon-btn,
+.btn--ghost,
+.segmented,
+.input, .select, .textarea,
+.search-field input,
+.toolbar .input, .toolbar .select, .toolbar .search-field input,
+.filter-bar .input, .filter-bar .select, .filter-bar .search-field input,
+.admin-toolbar .input, .admin-toolbar .select,
+.profile-toolbar input[type="search"], .profile-toolbar .input, .profile-toolbar .select,
+.table-scroll, .table-wrap,
+.model-card__avatar {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+/* Character figures stay crisp above the card backdrop and tint layers */
+.model-card { isolation: isolate; }
+.model-card__figure { pointer-events: auto; }
+.detail-hero__mascot { z-index: 0; }
+.detail-hero > .detail-hero__bubble { z-index: 2; }
+
+/* Pointer specular + slow-flowing refractive rim (injected by liquid.js) */
+.lq-spot {
+  z-index: -1;
+}
+.lq-rim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1.1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--rim-angle, 0deg),
+    rgba(var(--gloss-rgb), .14) 0deg,
+    rgba(var(--gloss-rgb), .62) 34deg,
+    rgba(var(--gloss-rgb), .08) 92deg,
+    rgba(var(--spot-rgb), .32) 176deg,
+    rgba(var(--gloss-rgb), .08) 244deg,
+    rgba(var(--gloss-rgb), .50) 310deg,
+    rgba(var(--gloss-rgb), .14) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: calc(var(--lc-rim-op, .54) * .48);
+  transition: opacity .4s ease;
+  animation: lcRimTurn 22s linear infinite;
+}
+.liquid-card:hover .lq-rim,
+.liquid-card.is-spot .lq-rim { opacity: var(--lc-rim-op, .54); }
+@property --rim-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes lcRimTurn { from { --rim-angle: 0deg; } to { --rim-angle: 360deg; } }
+@supports not ((mask-composite: exclude) or (-webkit-mask-composite: xor)) {
+  .lq-rim { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   7. Fallbacks · browsers without SVG backdrop-filter or with a11y settings
+   -------------------------------------------------------------------------- */
+@supports not (backdrop-filter: url(#lc-refract)) {
+  html[data-theme] :is(.glass, .card, .model-card, .benefit-row, .method-card, .activity-card, .panel, .stat-strip),
+  html[data-theme] .hero,
+  html[data-theme] .site-header,
+  html[data-theme] .site-nav,
+  html[data-theme] .mobile-dock,
+  html[data-theme] .site-footer,
+  html[data-theme] .toolbar,
+  html[data-theme] .filter-bar,
+  html[data-theme] .modal,
+  html[data-theme] .more-menu,
+  html[data-theme] .theme-popover,
+  .toast,
+  dialog.admin-dialog,
+  .orbit-tag,
+  .basket-caption {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+html.lq-no-refraction :is(.glass, .card, .model-card, .benefit-row, .panel, .stat-strip, .hero, .site-header, .site-nav, .mobile-dock, .site-footer, .toolbar, .filter-bar, .modal, .more-menu, .theme-popover, .toast) {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html.lq-no-refraction {
+  --lc-card-top: color-mix(in srgb, var(--surface-solid) 78%, transparent);
+  --lc-card-bottom: color-mix(in srgb, var(--surface-solid) 68%, transparent);
+  --lc-content-solid: color-mix(in srgb, var(--surface-solid) 78%, transparent);
+  --lc-shell-top: color-mix(in srgb, var(--surface-solid) 84%, transparent);
+  --lc-shell-mid: color-mix(in srgb, var(--surface-solid) 78%, transparent);
+  --lc-shell-end: color-mix(in srgb, var(--surface-solid) 74%, transparent);
+  --lc-header-fill: color-mix(in srgb, var(--surface-solid) 84%, transparent);
+  --lc-dock-fill: color-mix(in srgb, var(--surface-solid) 84%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambient__ribbon, .ambient__orb, .lq-rim { animation: none !important; }
+}
+html[data-motion="off"] .ambient__ribbon,
+html[data-motion="off"] .ambient__orb,
+html[data-motion="off"] .lq-rim {
+  animation: none !important;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html[data-theme] :is(.glass, .card, .model-card, .benefit-row, .panel, .stat-strip, .hero, .site-header, .site-nav, .mobile-dock, .site-footer, .toolbar, .filter-bar, .modal, .more-menu, .theme-popover, .table-wrap, .detail-tabs),
+  .toast,
+  dialog.admin-dialog,
+  .orbit-tag,
+  .basket-caption,
+  .detail-hero__bubble,
+  html[data-theme] .model-card__bubble {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--surface-solid) !important;
+  }
+  .ambient__ribbon, .ambient__orb, .lq-rim,
+  .hero-visual::before, .basket-stage::before, .basket-stage::after {
+    display: none !important;
+  }
+}
+
+@media (prefers-contrast: more) {
+  html[data-theme] :is(.glass, .card, .model-card, .site-header, .site-nav, .toolbar, .modal) {
+    border-color: var(--line-strong) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .lq-rim, .ambient__ribbon, .ambient__orb { display: none !important; }
+  html[data-theme] :is(.glass, .card, .model-card, .site-header, .site-nav, .toolbar, .modal) {
+    backdrop-filter: none !important;
+  }
+}
+
+@media print {
+  html[data-theme] :is(.glass, .card, .model-card, .hero, .site-header, .site-footer) {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>赛博鸡蛋篮子 · 国产大模型免费福利核验与追踪</title>
+  <meta name="description" content="赛博鸡蛋篮子整理国产大模型免费 API、Tokens 与网页体验入口：逐条标注证据等级、额度有效期、实名/绑卡条件与变化记录，帮你先看清篮子再领取。">
+  <meta name="theme-color" content="#eaf3f4">
+  <meta property="og:title" content="赛博鸡蛋篮子 · Cyber Egg Basket">
+  <meta property="og:description" content="免费鸡蛋很多，但篮子上写着条件。用证据等级和硬条件，把国产大模型免费福利看清楚。">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <script>
+    (function () {
+      var themes = ["obsidian", "ink", "silver", "ice"];
+      var families = { silver: "light", ice: "light", obsidian: "dark", ink: "dark" };
+      var fallback = { light: "silver", dark: "obsidian" };
+      var root = document.documentElement;
+      try {
+        var storedTheme = localStorage.getItem("egg_theme");
+        var storedAppearance = localStorage.getItem("egg_appearance");
+        if (themes.indexOf(storedTheme) < 0) storedTheme = null;
+        if (["light", "dark", "system"].indexOf(storedAppearance) < 0) storedAppearance = null;
+        var systemDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        function preferredThemeFor(family) {
+          var saved = localStorage.getItem("egg_theme_" + family);
+          return themes.indexOf(saved) >= 0 && families[saved] === family ? saved : fallback[family];
+        }
+        var theme;
+        var appearance;
+        if (storedTheme && !storedAppearance) {
+          theme = storedTheme;
+          appearance = families[storedTheme];
+        } else if (storedAppearance === "system" || (!storedTheme && !storedAppearance)) {
+          var family = systemDark ? "dark" : "light";
+          theme = preferredThemeFor(family);
+          appearance = "system";
+        } else {
+          appearance = storedAppearance === "dark" ? "dark" : "light";
+          theme = storedTheme && families[storedTheme] === appearance ? storedTheme : preferredThemeFor(appearance);
+        }
+        root.dataset.theme = theme;
+        root.dataset.appearance = appearance;
+        var l = localStorage.getItem("egg_light");
+        if (["champagne", "cryo", "aurora", "nebula"].indexOf(l) >= 0) root.dataset.light = l;
+        if (localStorage.getItem("egg_motion") === "off") root.dataset.motion = "off";
+      } catch (e) {
+        root.dataset.theme = "silver";
+        root.dataset.appearance = "light";
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/assets/css/app.css">
+  <link rel="stylesheet" href="/static/assets/css/liquid.css">
+  <link rel="stylesheet" href="/static/assets/css/characters.css">
+  <link rel="stylesheet" href="/static/assets/css/liquid-2026.css">
+  <link rel="stylesheet" href="/static/assets/css/liquid-clear.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">跳到主要内容</a>
+  <svg class="svg-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
+    <defs>
+      <!-- 内容层光学位移折射：feGaussianBlur 仅平滑噪声贴图，不对页面背景做模糊 -->
+      <filter id="lc-refract" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.0065 0.011" numOctaves="1" seed="8" result="noise"></feTurbulence>
+        <feGaussianBlur in="noise" stdDeviation="0.45" result="smooth"></feGaussianBlur>
+        <feDisplacementMap in="SourceGraphic" in2="smooth" scale="18" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+      <!-- 功能层折射：导航、Dock、Hero 外壳采用更克制的位移 -->
+      <filter id="lc-refract-soft" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.008 0.014" numOctaves="1" seed="17" result="noise"></feTurbulence>
+        <feGaussianBlur in="noise" stdDeviation="0.55" result="smooth"></feGaussianBlur>
+        <feDisplacementMap in="SourceGraphic" in2="smooth" scale="11" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+      <!-- 浮层折射：弹窗、菜单、Toast、台词气泡优先保证文字清晰 -->
+      <filter id="lc-refract-float" x="-4%" y="-4%" width="108%" height="108%" color-interpolation-filters="sRGB">
+        <feTurbulence type="fractalNoise" baseFrequency="0.009 0.016" numOctaves="1" seed="29" result="noise"></feTurbulence>
+        <feGaussianBlur in="noise" stdDeviation="0.6" result="smooth"></feGaussianBlur>
+        <feDisplacementMap in="SourceGraphic" in2="smooth" scale="7" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+      </filter>
+    </defs>
+  </svg>
+  <div class="ambient" aria-hidden="true">
+    <span class="ambient__glow ambient__glow--yolk"></span>
+    <span class="ambient__glow ambient__glow--mint"></span>
+    <span class="ambient__glow ambient__glow--ice"></span>
+    <span class="ambient__grid"></span>
+    <span class="ambient__ribbon ambient__ribbon--a"></span>
+    <span class="ambient__ribbon ambient__ribbon--b"></span>
+    <span class="ambient__ribbon ambient__ribbon--c"></span>
+    <span class="ambient__orb ambient__orb--a"></span>
+    <span class="ambient__orb ambient__orb--b"></span>
+  </div>
+  <header id="site-header" class="site-header"></header>
+  <div id="mobile-panel" class="mobile-panel" hidden></div>
+  <main id="app" class="app-shell" tabindex="-1">
+    <div class="boot-screen">
+      <div class="boot-egg"></div>
+      <p>正在整理篮子与鸡蛋…</p>
+    </div>
+  </main>
+  <footer id="site-footer" class="site-footer"></footer>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+  <noscript>
+    <div class="noscript">本站需要 JavaScript 才能加载模型、福利与清单数据。</div>
+  </noscript>
+  <script type="module" src="/static/assets/js/app.js"></script>
+</body>
+</html>
